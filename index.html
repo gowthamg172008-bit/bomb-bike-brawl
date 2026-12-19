@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#10130f">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Bomb Bike Brawl">
+    <title>Bomb Bike Brawl</title>
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Bomb Bike Brawl home">
+          <span class="brand-mark">B<span>!</span></span>
+          <span class="brand-name">BOMB<span>BIKE</span><small>ARENA BRAWL</small></span>
+        </a>
+        <div class="top-status"><span class="status-dot"></span><span id="connection-label">READY TO FIGHT</span></div>
+      </header>
+
+      <section id="lobby" class="lobby">
+        <div class="hero-copy">
+          <p class="eyebrow"><span></span> RIDE IN. POWER UP. THROW DOWN.</p>
+          <h1>BIKE BRAWL</h1>
+          <p class="hero-description">One rider. Three powers. Tap any power during the fight.</p>
+        </div>
+
+        <div class="lobby-grid">
+          <article class="mode-card">
+            <div class="card-icon" aria-hidden="true">⚡</div>
+            <div class="card-copy">
+              <span class="card-kicker">SOLO ARENA</span>
+              <h2>Battle the CPU</h2>
+              <p>Use any of your three special powers and collect supplies in the arena.</p>
+            </div>
+            <label class="name-field">YOUR RIDER NAME
+              <input id="player-name" maxlength="16" value="Rider" autocomplete="nickname">
+            </label>
+            <button id="solo-button" class="button button-primary">ENTER THE ARENA <span>→</span></button>
+          </article>
+
+          <article class="mode-card friend-card">
+            <div class="card-icon" aria-hidden="true">✦</div>
+            <div class="card-copy">
+              <span class="card-kicker">LOCAL MULTIPLAYER</span>
+              <h2>Fight a Friend</h2>
+              <p>One rider with all three powers. Both phones connect through the same hotspot.</p>
+            </div>
+            <label class="name-field">YOUR RIDER NAME
+              <input id="friend-name" maxlength="16" value="Rider" autocomplete="nickname">
+            </label>
+            <div class="room-actions">
+              <button id="host-button" class="button button-primary">CREATE ROOM <span>+</span></button>
+              <div class="join-row">
+                <input id="room-code-input" maxlength="4" placeholder="ROOM CODE" aria-label="Room code">
+                <button id="join-button" class="button button-secondary">JOIN</button>
+              </div>
+            </div>
+            <p class="lan-hint">Open the host's local game address on both phones. No internet needed.</p>
+          </article>
+        </div>
+        <p id="lobby-message" class="lobby-message" role="status"></p>
+        <footer class="lobby-footer"><span>BIKE COMBAT</span><span>·</span><span>LOCAL PLAY</span><span>·</span><span>LAST RIDER STANDING</span></footer>
+      </section>
+
+      <section id="waiting-screen" class="waiting-screen hidden">
+        <div class="waiting-card">
+          <span class="card-kicker">ARENA ROOM</span>
+          <h2>Call in your rival</h2>
+          <p>Connect your friend's phone to the same Wi-Fi or hotspot. They can join with this code.</p>
+          <div id="room-code-display" class="room-code">----</div>
+          <p id="room-status" class="room-status">Waiting for another rider…</p>
+          <button id="cancel-room-button" class="button button-secondary">BACK TO LOBBY</button>
+        </div>
+      </section>
+
+      <section id="game-screen" class="game-screen hidden">
+        <div class="game-heading">
+          <div><p class="eyebrow">LAST RIDER STANDING</p><h2 id="fight-title">ARENA FIGHT</h2></div>
+          <button id="exit-button" class="exit-button">LEAVE ARENA <span>×</span></button>
+        </div>
+        <div class="arena-frame">
+          <div class="fighter-bar">
+            <div class="fighter-card">
+              <span class="fighter-label" id="fighter-name-0">YOU</span>
+              <span class="health-hearts" id="health-0" aria-label="3 health points">♥ ♥ ♥</span>
+              <small class="fighter-power" id="fighter-power-0">ALL 3 POWERS</small>
+            </div>
+            <span class="versus">VS</span>
+            <div class="fighter-card fighter-right">
+              <span class="fighter-label" id="fighter-name-1">CPU</span>
+              <span class="health-hearts" id="health-1" aria-label="3 health points">♥ ♥ ♥</span>
+              <small class="fighter-power" id="fighter-power-1">ALL 3 POWERS</small>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="arena-canvas" width="900" height="560" aria-label="Bike brawl arena"></canvas>
+            <div id="countdown-overlay" class="countdown-overlay hidden"></div>
+            <div id="result-overlay" class="result-overlay hidden">
+              <span class="result-icon">🏆</span>
+              <h3 id="result-title">YOU WIN!</h3>
+              <p id="result-subtitle"></p>
+              <button id="replay-button" class="button button-primary">FIGHT AGAIN <span>↻</span></button>
+            </div>
+          </div>
+        </div>
+        <div class="controls-panel">
+          <div class="keyboard-hint">
+            <span><kbd>W A S D</kbd> MOVE</span>
+            <span><kbd>J</kbd> PUNCH</span>
+            <span><kbd>K</kbd> THROW BOMB</span>
+            <span><kbd>Q</kbd> DASH</span>
+            <span><kbd>E</kbd> SHOCKWAVE</span>
+            <span><kbd>R</kbd> SHIELD</span>
+          </div>
+          <div class="touch-controls">
+            <div class="move-pad" aria-label="Movement controls">
+              <button data-dir="up" aria-label="Move up">↑</button>
+              <button data-dir="left" aria-label="Move left">←</button>
+              <button data-dir="down" aria-label="Move down">↓</button>
+              <button data-dir="right" aria-label="Move right">→</button>
+            </div>
+            <div class="action-pad">
+              <button id="punch-control" class="action-button punch-button" aria-label="Punch">PUNCH</button>
+              <button id="bomb-control" class="action-button bomb-button" aria-label="Throw a bomb">BOMB</button>
+            </div>
+          </div>
+          <div class="power-pad" aria-label="Special powers">
+            <button class="power-button dash-button" data-power="dash" aria-label="Use Flame Dash"><span>🔥</span><small>DASH</small></button>
+            <button class="power-button shock-button" data-power="shockwave" aria-label="Use Shockwave"><span>⚡</span><small>SHOCK</small></button>
+            <button class="power-button shield-button" data-power="shield" aria-label="Use Power Shield"><span>🛡</span><small>SHIELD</small></button>
+          </div>
+        </div>
+        <div class="pickup-status" id="pickup-status">Arena supplies appear during the fight. Ride over one to collect it!</div>
+      </section>
+    </main>
+    <script src="/game.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch((error) => {
+            console.error("Offline support could not be enabled:", error);
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
