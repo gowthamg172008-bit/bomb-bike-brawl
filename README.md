@@ -20,7 +20,7 @@ The included `render.yaml` configures a Render web service for the game server a
 1. Sign in to [Render](https://render.com/) and connect the GitHub account that owns this repository.
 2. Click **Deploy to Render** above, or create a **Blueprint** in the Render dashboard and select `gowthamg172008-bit/bomb-bike-brawl`.
 3. Review the `bomb-bike-brawl` web service and deploy it.
-4. When the deployment is live, open the Render `onrender.com` address on your phone. Use that same address to invite a friend; create a room and share its code.
+4. When the deployment is live, open the Render `onrender.com` address on your phone. Both phones need internet for hosted play; create a room and share its code with your friend.
 5. In a supported mobile browser, use **Add to Home Screen** to install the game.
 
 The Blueprint uses Render's free web service. It may sleep when idle, so the first visit after it sleeps can take a little while to start. Room codes and matches are temporary and are lost when the service restarts. Automatic deploys are off for safety; after future code updates, trigger a deploy from the Render dashboard.

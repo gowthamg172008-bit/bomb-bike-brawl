@@ -1,4 +1,4 @@
-const CACHE_NAME = "bomb-bike-brawl-v11";
+const CACHE_NAME = "bomb-bike-brawl-v12";
 const APP_SHELL = [
   "/",
   "/style.css",
