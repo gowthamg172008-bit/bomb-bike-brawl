@@ -7,6 +7,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const ROOT = __dirname;
 const ARENA = { width: 900, height: 560, margin: 42 };
 const MAX_HEALTH = 3;
+const GAME_TYPES = new Set(["bike", "fight"]);
 const POWER_COOLDOWNS = {
   dash: 6500,
   shockwave: 7000,
@@ -81,7 +82,9 @@ function makePlayer(id, name) {
     knockY: 0,
     nextBombAt: 0,
     nextPunchAt: 0,
+    nextKickAt: 0,
     attackUntil: 0,
+    kickUntil: 0,
     powerReadyAt: { dash: 0, shockwave: 0, shield: 0 },
     dashUntil: 0,
     dashX: 0,
@@ -108,7 +111,9 @@ function resetPlayer(player) {
   player.knockY = 0;
   player.nextBombAt = 0;
   player.nextPunchAt = 0;
+  player.nextKickAt = 0;
   player.attackUntil = 0;
+  player.kickUntil = 0;
   player.powerReadyAt = { dash: 0, shockwave: 0, shield: 0 };
   player.dashUntil = 0;
   player.dashX = 0;
@@ -125,6 +130,7 @@ function resetPlayer(player) {
 function publicState(room, now) {
   return {
     code: room.code,
+    gameType: room.gameType,
     status: room.status,
     startedAt: room.startedAt,
     winner: room.winner,
@@ -138,6 +144,7 @@ function publicState(room, now) {
       faceY: player.faceY,
       health: player.health,
       attacking: player.attackUntil > now,
+      kicking: player.kickUntil > now,
       powerReadyAt: player.powerReadyAt,
       dashUntil: player.dashUntil,
       dashX: player.dashX,
@@ -199,6 +206,18 @@ function performPunch(room, attacker, now) {
   if (distance <= 82 && facingDot > -8) damagePlayer(room, target, attacker.x, attacker.y, now);
 }
 
+function performKick(room, attacker, now) {
+  if (now < attacker.nextKickAt || room.status !== "fighting") return;
+  attacker.nextKickAt = now + 900;
+  attacker.kickUntil = now + 360;
+  const target = room.players[1 - attacker.id];
+  if (!target || target.health <= 0) return;
+  const dx = target.x - attacker.x;
+  const dy = target.y - attacker.y;
+  const facingDot = dx * attacker.faceX + dy * attacker.faceY;
+  if (Math.hypot(dx, dy) <= 112 && facingDot > -8) damagePlayer(room, target, attacker.x, attacker.y, now);
+}
+
 function throwBomb(room, player, now) {
   if ((now < player.nextBombAt && player.bonusBombs <= 0) || room.status !== "fighting") return;
   if (player.bonusBombs > 0) player.bonusBombs -= 1;
@@ -250,10 +269,11 @@ function collectPickup(room, player, pickup, now) {
   room.effects.push({ kind: "pickup", owner: player.id, x: player.x, y: player.y, color: colors[pickup.type], startedAt: now, endsAt: now + 650 });
 }
 
-function makePickup(now) {
+function makePickup(now, gameType) {
+  const types = gameType === "fight" ? ["health", "speed"] : PICKUP_TYPES;
   return {
     id: `${now}-${Math.floor(Math.random() * 10000)}`,
-    type: PICKUP_TYPES[Math.floor(Math.random() * PICKUP_TYPES.length)],
+    type: types[Math.floor(Math.random() * types.length)],
     x: 165 + Math.random() * (ARENA.width - 330),
     y: 120 + Math.random() * (ARENA.height - 240),
     bornAt: now
@@ -296,14 +316,21 @@ wss.on("connection", (socket) => {
       }
 
       const code = message.type === "create" ? makeRoomCode() : String(message.code || "").trim().toUpperCase();
+      const gameType = GAME_TYPES.has(message.gameType) ? message.gameType : "bike";
       let room = rooms.get(code);
       if (message.type === "join" && (!room || room.status !== "waiting" || findAvailableSlot(room) === -1)) {
         send(socket, "error", { message: "Room not found or already full." });
         return;
       }
+      if (message.type === "join" && room.gameType !== gameType) {
+        const roomName = room.gameType === "fight" ? "Men's Fight" : "Bike Brawl";
+        send(socket, "error", { message: `This room is for ${roomName}. Select that game and try again.` });
+        return;
+      }
       if (message.type === "create") {
         room = {
           code,
+          gameType,
           status: "waiting",
           startedAt: null,
           winner: null,
@@ -359,7 +386,8 @@ wss.on("connection", (socket) => {
     } else if (message.type === "action") {
       const now = Date.now();
       if (message.action === "punch") performPunch(room, player, now);
-      if (message.action === "bomb") throwBomb(room, player, now);
+      if (message.action === "kick" && room.gameType === "fight") performKick(room, player, now);
+      if (message.action === "bomb" && room.gameType === "bike") throwBomb(room, player, now);
       if (Object.hasOwn(POWER_COOLDOWNS, message.action)) usePower(room, player, message.action, now);
     }
   });
@@ -402,7 +430,7 @@ function updateRoom(room, now) {
   }
 
   if (now >= room.nextPickupAt) {
-    if (room.pickups.length < 2) room.pickups.push(makePickup(now));
+    if (room.pickups.length < 2) room.pickups.push(makePickup(now, room.gameType));
     room.nextPickupAt = now + 7000 + Math.random() * 3000;
   }
   for (const player of room.players) {

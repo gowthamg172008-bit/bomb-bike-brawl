@@ -7,8 +7,8 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="Bomb Bike Brawl">
-    <title>Bomb Bike Brawl</title>
+    <meta name="apple-mobile-web-app-title" content="Bike & Men Fight">
+    <title>Bike Brawl &amp; Men's Fight</title>
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icons/icon-192.png">
@@ -26,10 +26,23 @@
 
       <section id="lobby" class="lobby">
         <div class="hero-copy">
-          <p class="eyebrow"><span></span> RIDE IN. POWER UP. THROW DOWN.</p>
-          <h1>BIKE BRAWL</h1>
-          <p class="hero-description">One rider. Three powers. Tap any power during the fight.</p>
+          <p class="eyebrow"><span></span> CHOOSE YOUR BATTLE</p>
+          <h1 id="game-mode-title">BIKE BRAWL</h1>
+          <p id="game-mode-description" class="hero-description">Ride into the arena, use three powers, and knock out your rival.</p>
         </div>
+
+        <section class="game-mode-picker" aria-label="Choose a game">
+          <button class="game-mode-option selected" data-game-mode="bike" aria-pressed="true">
+            <span class="game-mode-icon" aria-hidden="true">🏍️</span>
+            <span><strong>BIKE BRAWL</strong><small>Fight on bikes</small></span>
+            <span class="game-mode-check" aria-hidden="true">✓</span>
+          </button>
+          <button class="game-mode-option" data-game-mode="fight" aria-pressed="false">
+            <span class="game-mode-icon" aria-hidden="true">🥊</span>
+            <span><strong>MEN'S FIGHT</strong><small>Hand-to-hand combat</small></span>
+            <span class="game-mode-check" aria-hidden="true">✓</span>
+          </button>
+        </section>
 
         <div class="lobby-grid">
           <article class="mode-card">
@@ -37,9 +50,9 @@
             <div class="card-copy">
               <span class="card-kicker">SOLO ARENA</span>
               <h2>Battle the CPU</h2>
-              <p>Use any of your three special powers and collect supplies in the arena.</p>
+              <p id="solo-mode-description">Use your powers and collect supplies in the arena.</p>
             </div>
-            <label class="name-field">YOUR RIDER NAME
+            <label class="name-field"><span id="solo-name-label">YOUR RIDER NAME</span>
               <input id="player-name" maxlength="16" value="Rider" autocomplete="nickname">
             </label>
             <button id="solo-button" class="button button-primary">ENTER THE ARENA <span>→</span></button>
@@ -50,9 +63,9 @@
             <div class="card-copy">
               <span class="card-kicker">LOCAL MULTIPLAYER</span>
               <h2>Fight a Friend</h2>
-              <p>One rider with all three powers. Open this hosted link on both phones and share the room code.</p>
+              <p id="friend-mode-description">Choose Bike Brawl on both phones, then share the room code.</p>
             </div>
-            <label class="name-field">YOUR RIDER NAME
+            <label class="name-field"><span id="friend-name-label">YOUR RIDER NAME</span>
               <input id="friend-name" maxlength="16" value="Rider" autocomplete="nickname">
             </label>
             <div class="room-actions">
@@ -66,14 +79,14 @@
           </article>
         </div>
         <p id="lobby-message" class="lobby-message" role="status"></p>
-        <footer class="lobby-footer"><span>BIKE COMBAT</span><span>·</span><span>LOCAL PLAY</span><span>·</span><span>LAST RIDER STANDING</span></footer>
+        <footer class="lobby-footer"><span id="game-mode-footer">BIKE COMBAT</span><span>·</span><span>CPU OR ONLINE</span><span>·</span><span>LAST ONE STANDING</span></footer>
       </section>
 
       <section id="waiting-screen" class="waiting-screen hidden">
         <div class="waiting-card">
-          <span class="card-kicker">ARENA ROOM</span>
+          <span class="card-kicker" id="waiting-mode-label">BIKE BRAWL ROOM</span>
           <h2>Call in your rival</h2>
-          <p>Connect your friend's phone to the same Wi-Fi or hotspot. They can join with this code.</p>
+          <p id="waiting-mode-description">Open the same game link on your friend's phone. They can join with this code.</p>
           <div id="room-code-display" class="room-code">----</div>
           <p id="room-status" class="room-status">Waiting for another rider…</p>
           <button id="cancel-room-button" class="button button-secondary">BACK TO LOBBY</button>
@@ -82,7 +95,7 @@
 
       <section id="game-screen" class="game-screen hidden">
         <div class="game-heading">
-          <div><p class="eyebrow">LAST RIDER STANDING</p><h2 id="fight-title">ARENA FIGHT</h2></div>
+          <div><p id="game-kicker" class="eyebrow">LAST RIDER STANDING</p><h2 id="fight-title">ARENA FIGHT</h2></div>
           <button id="exit-button" class="exit-button">LEAVE ARENA <span>×</span></button>
         </div>
         <div class="arena-frame">
@@ -114,7 +127,7 @@
           <div class="keyboard-hint">
             <span><kbd>W A S D</kbd> MOVE</span>
             <span><kbd>J</kbd> PUNCH</span>
-            <span><kbd>K</kbd> THROW BOMB</span>
+            <span><kbd>K</kbd> <span id="secondary-action-hint">THROW BOMB</span></span>
             <span><kbd>Q</kbd> DASH</span>
             <span><kbd>E</kbd> SHOCKWAVE</span>
             <span><kbd>R</kbd> SHIELD</span>
@@ -128,7 +141,7 @@
             </div>
             <div class="action-pad">
               <button id="punch-control" class="action-button punch-button" aria-label="Punch">PUNCH</button>
-              <button id="bomb-control" class="action-button bomb-button" aria-label="Throw a bomb">BOMB</button>
+              <button id="secondary-control" class="action-button bomb-button" aria-label="Throw a bomb">BOMB</button>
             </div>
           </div>
           <div class="power-pad" aria-label="Special powers">

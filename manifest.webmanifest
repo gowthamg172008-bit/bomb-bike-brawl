@@ -1,7 +1,7 @@
 {
-  "name": "Bomb Bike Brawl",
-  "short_name": "Bike Brawl",
-  "description": "Choose a rider power, collect arena boosts, and brawl on bikes with a friend.",
+  "name": "Bike Brawl & Men's Fight",
+  "short_name": "Bike & Fight",
+  "description": "Choose Bike Brawl or Men's Fight and battle the CPU or a friend.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
